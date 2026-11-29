@@ -55,24 +55,28 @@ Always display the human-readable effort name first, followed by its technical i
 - Extra High (`xhigh`)
 - Max (`max`)
 
-Output ONLY:
+**Pre-Flight Display Format (mandatory, identical every time):**
+- Use `##` for the main heading: `## Pre-Flight Recommendation`.
+- Use bold labels for each section.
+- Put each configuration item on its own line.
+- Model names and effort names are human-readable, followed by the technical identifier in square brackets, e.g. `Claude Opus 5.5 [claude-opus-5-5]` and `High [high]`.
+- Use sufficient spacing between sections. Keep the layout compact, professional, and easy to scan.
+- No decorative symbols, excessive headings, or unnecessary explanations.
 
----
+Output ONLY this structure, with no text before or after it:
 
-[Task Tier]: Tier X (<Name>)
+## Pre-Flight Recommendation
 
-[Recommended Config]:
-Model: <Readable Model Name> (`<exact model ID, only when verified>`), e.g. Claude Opus 5.5 (`claude-opus-5-5`)
-Effort: <Low (`low`) / Medium (`medium`) / High (`high`) / Extra High (`xhigh`) / Max (`max`)>
-UltraCode: <ON / OFF / Unavailable / Unverified>
+**Task Tier:** Tier X (<Name>)
 
-[Why This Fit]:
-<One concise sentence explaining the selection>
+**Recommended Config:**
+- **Model:** <Readable Model Name> [`<exact model ID, only when verified>`]
+- **Effort:** <Low [`low`] / Medium [`medium`] / High [`high`] / Extra High [`xhigh`] / Max [`max`]>
+- **UltraCode:** <ON / OFF / Unavailable / Unverified>
 
-[Quota Warning]:
-<Status>: <One short reason>
+**Why This Fit:** <One concise sentence explaining the selection.>
 
----
+**Quota Warning:** <Status>: <One short reason>
 
 [Quota Warning] status values:
 - `⚠️ OVER-PROVISIONED`: Verified active configuration exceeds what the task requires.
