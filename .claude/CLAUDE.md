@@ -63,7 +63,7 @@ Always display the human-readable effort name first, followed by its technical i
 - Use sufficient spacing between sections. Keep the layout compact, professional, and easy to scan.
 - No decorative symbols, excessive headings, or unnecessary explanations.
 
-Output ONLY this structure, with no text before or after it:
+Output ONLY this structure, with no text before or after it (the only permitted addition is the display-only usage card from Section 5c, rendered right after the block):
 
 ## Pre-Flight Recommendation
 
@@ -73,6 +73,7 @@ Output ONLY this structure, with no text before or after it:
 - **Model:** <Readable Model Name> [`<exact model ID, only when verified>`]
 - **Effort:** <Low [`low`] / Medium [`medium`] / High [`high`] / Extra High [`xhigh`] / Max [`max`]>
 - **UltraCode:** <ON / OFF / Unavailable / Unverified>
+- **Est. Usage:** <~X% of 5-hour session (lo–hi%), ~Y% of weekly (lo–hi%) (estimate, uncalibrated)>
 
 **Why This Fit:** <One concise sentence explaining the selection.>
 
@@ -167,6 +168,44 @@ When `/graphify` is invoked:
 4. Read the skill's `SKILL.md` and follow its instructions.
 5. Verify the resulting output.
 6. If the skill is unavailable, ask the user for its location instead of assuming it exists.
+
+## 5. Plan Usage Estimator
+
+An estimator, not a quota meter. Never claim exact percentages or guaranteed remaining usage. Never invent plan limits or current remaining budget. Read-only: no edits, builds, installs, or commits during estimation; implement only after explicit approval.
+
+**Measured vs estimated:** Measured = only what the user pastes (`/usage`, Settings → Usage) or visible session data. Everything else is Estimated. Plan limits and remaining budget are Unknown unless pasted. If current usage is unavailable, ask once: "Paste your `/usage` output or Settings → Usage figures for a calibrated estimate", and still give the uncalibrated estimate.
+
+### 5a. Compact mode (Pre-Flight `Est. Usage` line)
+Prompt-only, no repo inspection or tools. Output one line directly after the UltraCode line:
+`- **Est. Usage:** ~X% of 5-hour session (lo–hi%), ~Y% of weekly (lo–hi%) (estimate, uncalibrated)`
+X and Y are the most-likely (realistic) values; lo–hi is a tight band around them. Whole numbers (weekly may use one decimal below 10%). Replace "uncalibrated" with "calibrated" only when calibration data exists.
+
+**Heuristics (point values).** 1 unit = one Tier-2 task, Sonnet, Medium effort, main thread, ≈ 4% of a 5-hour window (uncalibrated default). Likely % = tier units × model × effort × orchestration × tool overhead × 4%.
+- Tier units: T1 0.2 | T2 1 | T3 4 | T4 15
+- Model: Haiku 0.3 | Sonnet 1 | Opus 3
+- Effort: low 0.6 | medium 1 | high 1.6 | xhigh 2.5 | max 4
+- Each full-context subagent +0.7 unit; parallel agents/Agent Teams ×2; UltraCode ×5
+- Heavy MCP/browser/screenshots ×1.3
+- Debugging allowance: ×1.3 (already included in X)
+- Weekly % ≈ session % ÷ 11.
+
+**Band width.** Default lo = 0.8×X, hi = 1.3×X (skewed up because overruns are likelier than underruns). Widen only with a stated reason: vague/unbounded prompt hi = 1.8×X; subagents, Agent Teams or UltraCode hi = 2×X. Calibrated bands may tighten to lo 0.9×X, hi 1.15×X. Never output a band wider than hi = 2×X; if the task is that uncertain, say "scope too vague to estimate" and ask one clarifying question.
+
+**Calibration (optional, makes figures trustworthy):** the 4%-per-unit constant is a placeholder. If the user pastes `/usage` figures, or `~/.claude/plan-usage-calibration.md` exists (plan tier, % consumed by known past tasks with their tier/model/effort), derive the per-unit constant from it and label "calibrated". Never create or edit that file without the user's say-so.
+
+### 5b. Full mode (user asks to estimate a plan)
+1. Read the whole plan. 2. Inspect the repo read-only: affected files, LOC, dependencies, tests, build time. 3. Split into phases (discovery, design, implementation per component, tests, debugging, review). 4. Per phase estimate tokens (file reads × re-reads, output), tool calls, iterations, subagent overhead (each ~1.5–3× a main-thread read), probability-weighted debugging, MCP overhead. 5. Give best / realistic / worst totals as session and weekly % ranges. 6. Output in order: Project complexity; Current available budget (measured or "Unknown, please paste /usage"); Estimated session consumption; Estimated weekly consumption; Phase-by-phase breakdown (table; flag the three most expensive phases); Biggest quota risks; Recommended model and effort (only models available); Recommended execution batches (scope, est. %, check point; never trade quality for cost); Confidence level and assumptions. 7. End: "Reply with explicit approval to begin implementation. Nothing has been changed."
+
+### 5c. Visual usage card (rendered after the Pre-Flight block)
+After the Pre-Flight text block, render one display-only card with `mcp__visualize__show_widget` (call `mcp__visualize__read_me` first, once per session, silently). Rendering touches no files or project state, so it is allowed before approval. If the widget tool is unavailable (terminal CLI), skip the card; the text `Est. Usage` line already carries the figures.
+
+Card layout, dark rounded panel, minimal:
+- Title: "Estimated implementation budget"; subtitle: "Illustrative figures only, not actual Claude quota measurements."
+- Two large figures side by side: session (green) and weekly (blue), each shown as the most-likely value with the band beneath, e.g. `33%` with `26–43%`, labeled "5-hour session" and "Weekly allowance".
+- Divider, then "Estimated task consumption": 3–5 phase rows (name, % share right-aligned, thin horizontal bar). Shares sum to 100% of the task's total. Compact mode: infer phases from the prompt (e.g. Research, Implementation, Integration, Testing and debugging); Full mode: use the real phase breakdown and mark the three most expensive phases.
+- Footer badge (orange): "Estimate, not measured quota"; add "Uncalibrated" or "Calibrated" beside it.
+- Use theme CSS variables so it works in light and dark; no other text, no decorative icons.
+- Figures must match the `Est. Usage` line exactly. Never present them as measured.
 
 ---
 
