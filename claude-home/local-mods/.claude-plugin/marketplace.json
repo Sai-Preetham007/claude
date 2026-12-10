@@ -1,0 +1,18 @@
+{
+  "name": "local-mods",
+  "owner": {
+    "name": "local"
+  },
+  "plugins": [
+    {
+      "name": "progress",
+      "source": "./progress",
+      "description": "/progress opens a live pane of every running task (workflows, background commands and agents, progress logs) with time left"
+    },
+    {
+      "name": "preflight",
+      "source": "./preflight",
+      "description": "Makes the Pre-Flight check compulsory: tools are blocked on a new task until you reply go, proceed, run or adjusted"
+    }
+  ]
+}

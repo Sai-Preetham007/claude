@@ -1,0 +1,6 @@
+{
+  "name": "progress",
+  "version": "0.3.0",
+  "description": "/progress opens a live pane of every running task (workflows, background commands and agents, progress logs) with time left",
+  "types": "./types/index.d.ts"
+}

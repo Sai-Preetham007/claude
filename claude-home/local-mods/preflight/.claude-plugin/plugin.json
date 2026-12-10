@@ -1,0 +1,6 @@
+{
+  "name": "preflight",
+  "version": "0.1.1",
+  "description": "Makes the Pre-Flight check compulsory: a new task cannot use tools until you reply go, proceed, run or adjusted",
+  "types": "./types/index.d.ts"
+}
