@@ -197,12 +197,30 @@ X and Y are the most-likely (realistic) values; lo–hi is a tight band around t
 1. Read the whole plan. 2. Inspect the repo read-only: affected files, LOC, dependencies, tests, build time. 3. Split into phases (discovery, design, implementation per component, tests, debugging, review). 4. Per phase estimate tokens (file reads × re-reads, output), tool calls, iterations, subagent overhead (each ~1.5–3× a main-thread read), probability-weighted debugging, MCP overhead. 5. Give best / realistic / worst totals as session and weekly % ranges. 6. Output in order: Project complexity; Current available budget (measured or "Unknown, please paste /usage"); Estimated session consumption; Estimated weekly consumption; Phase-by-phase breakdown (table; flag the three most expensive phases); Biggest quota risks; Recommended model and effort (only models available); Recommended execution batches (scope, est. %, check point; never trade quality for cost); Confidence level and assumptions. 7. End: "Reply with explicit approval to begin implementation. Nothing has been changed."
 
 ### 5c. Visual usage card (rendered after the Pre-Flight block)
-After the Pre-Flight text block, render one display-only card with `mcp__visualize__show_widget` (call `mcp__visualize__read_me` first, once per session, silently). Rendering touches no files or project state, so it is allowed before approval. If the widget tool is unavailable (terminal CLI), skip the card; the text `Est. Usage` line already carries the figures.
+After the Pre-Flight text block, always render one display-only card, on every surface (desktop app, VS Code, terminal, mobile). Rendering touches no files or project state, so it is allowed before approval.
+- **Widget available** (`mcp__visualize__show_widget` is in the tool list, e.g. the desktop app): call `mcp__visualize__read_me` first (once per session, silently), then render the card as a widget.
+- **Widget unavailable** (VS Code, terminal CLI, any other surface): print the same card as plain text in one fenced code block right after the Pre-Flight block. Never skip the card. Text layout, same figures and order as the widget:
+```text
+Estimated implementation budget
+Illustrative figures only, not actual Claude quota measurements.
+
+5-hour session     5%    (4–7%)
+Weekly allowance   0.5%  (0.4–0.7%)
+------------------------------------------
+Estimated task consumption (of the 5% session)
+Research               1%  ██░░░░░░░░
+Implementation         2%  ████░░░░░░
+Integration            1%  ██░░░░░░░░
+Testing and debugging  1%  ██░░░░░░░░
+Total                  5%
+
+[Estimate, not measured quota] [Uncalibrated]
+```
 
 Card layout, dark rounded panel, minimal:
 - Title: "Estimated implementation budget"; subtitle: "Illustrative figures only, not actual Claude quota measurements."
 - Two large figures side by side: session (green) and weekly (blue), each shown as the most-likely value with the band beneath, e.g. `33%` with `26–43%`, labeled "5-hour session" and "Weekly allowance".
-- Divider, then "Estimated task consumption": 3–5 phase rows (name, % share right-aligned, thin horizontal bar). Shares sum to 100% of the task's total. Compact mode: infer phases from the prompt (e.g. Research, Implementation, Integration, Testing and debugging); Full mode: use the real phase breakdown and mark the three most expensive phases.
+- Divider, then "Estimated task consumption": 3–5 phase rows (name, % right-aligned, thin horizontal bar). Each row is that phase's own percent of the 5-hour session, so the rows add up exactly to the session figure X (e.g. session 5% = 1% + 2% + 1% + 1%), never to 100%. Use one decimal when X is below 10 and a whole number would not add up (e.g. 1.5%). Label the section "Estimated task consumption (of the X% session)" and size each bar by its share of X. Weekly needs no per-phase rows. Compact mode: infer phases from the prompt (e.g. Research, Implementation, Integration, Testing and debugging); Full mode: use the real phase breakdown and mark the three most expensive phases.
 - Footer badge (orange): "Estimate, not measured quota"; add "Uncalibrated" or "Calibrated" beside it.
 - Use theme CSS variables so it works in light and dark; no other text, no decorative icons.
 - Figures must match the `Est. Usage` line exactly. Never present them as measured.
